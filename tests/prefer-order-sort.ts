@@ -1,4 +1,4 @@
-import { Arr, Order } from "effect";
+import { Array as Arr, Order } from "effect";
 
 interface CalendarEvent {
   readonly start: string;
@@ -21,4 +21,4 @@ const OrderByStart = Order.mapInput(Order.String, (e: CalendarEvent) => e.start)
 export const good1 = Arr.sort(events, OrderByStart);
 
 // good: orderings compose
-export const good2 = Arr.sort(events, Order.reverse(OrderByStart));
+export const good2 = Arr.sort(events, Order.flip(OrderByStart));

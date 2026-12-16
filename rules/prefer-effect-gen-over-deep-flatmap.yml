@@ -8,8 +8,21 @@ note: >-
   Long `flatMap` chains (or deeply nested `pipe(... Effect.flatMap(...))`
   pyramids) hide control flow. `Effect.gen` reads top-to-bottom like normal
   imperative code and keeps the typed `R` / `E` channels intact.
+# Relational rather than `pipe($$$, Effect.flatMap(...), $$$, ...)`: ast-grep
+# only matches an empty `$$$` next to a comma when the source has a trailing
+# comma, so the positional form misses single-line pipes.
 rule:
-  pattern: pipe($$$, Effect.flatMap($$_), $$$, Effect.flatMap($$_), $$$, Effect.flatMap($$_), $$$)
+  pattern: pipe($$$)
+  has:
+    field: arguments
+    has:
+      pattern: Effect.flatMap($$$)
+      precedes:
+        stopBy: end
+        pattern: Effect.flatMap($$$)
+        precedes:
+          stopBy: end
+          pattern: Effect.flatMap($$$)
 files:
   - "**/*.ts"
   - "**/*.tsx"

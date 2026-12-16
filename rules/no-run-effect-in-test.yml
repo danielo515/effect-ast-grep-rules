@@ -30,7 +30,7 @@ note: |
 
   // ❌ Bad
   it("decodes", () => {
-    const result = Effect.runSync(Schema.decodeUnknown(MySchema)(input));
+    const result = Effect.runSync(Schema.decodeUnknownEffect(MySchema)(input));
     expect(result).toEqual(input);
   });
 
@@ -38,7 +38,7 @@ note: |
   import { it } from "@effect/vitest";
   it.effect("decodes", () =>
     Effect.gen(function* () {
-      const result = yield* Schema.decodeUnknown(MySchema)(input);
+      const result = yield* Schema.decodeUnknownEffect(MySchema)(input);
       expect(result).toEqual(input);
     }),
   );

@@ -40,6 +40,10 @@ it("function expression", function () {
 it("pipe function", () => pipe(Effect.succeed(1), Effect.map((n) => n + 1)));
 it("pipe method", () => program.pipe(Effect.provide(TestLayer)));
 
+// bad: v3's it.scoped / it.scopedLive are gone in v4 (it.effect is scoped)
+it.scoped("scoped", () => Effect.void);
+it.scopedLive("scopedLive", () => Effect.void);
+
 // bad: options object before the callback
 it("with options", { timeout: 1000 }, () => Effect.void);
 
@@ -50,9 +54,7 @@ layer(TestLayer)("suite", (it) => {
 
 // good: Effect-aware test registration
 it.effect("effect", () => Effect.gen(function* () {}));
-it.scoped("scoped", () => Effect.void);
 it.live("live", () => Effect.void);
-it.scopedLive("scopedLive", () => Effect.void);
 itEffect.effect("aliased effect", () => Effect.void);
 it.effect.skip("effect.skip", () => Effect.void);
 it.effect.each([1])("effect.each", (n) => Effect.succeed(n));

@@ -3,12 +3,12 @@ language: typescript
 severity: warning
 rule:
   any:
-    - pattern: Effect.catchAll($EFFECT, ($ERR) => $RECOVERY)
-    - pattern: Effect.catchAll($EFFECT, ($ERR) => { $$$RECOVERY })
+    - pattern: Effect.catch($EFFECT, ($ERR) => $RECOVERY)
+    - pattern: Effect.catch($EFFECT, ($ERR) => { $$$RECOVERY })
     - pattern: |
-        $EFFECT.pipe(Effect.catchAll(($ERR) => $RECOVERY))
+        $EFFECT.pipe(Effect.catch(($ERR) => $RECOVERY))
     - pattern: |
-        $EFFECT.pipe(Effect.catchAll(($ERR) => { $$$RECOVERY }))
+        $EFFECT.pipe(Effect.catch(($ERR) => { $$$RECOVERY }))
   not:
     has:
       stopBy: end
@@ -18,16 +18,18 @@ rule:
         - pattern: Effect.logWarning($$$)
         - pattern: Effect.logDebug($$$)
         - pattern: Effect.logInfo($$$)
-message: "Effect.catchAll without logging — always log before recovering from errors"
+        - pattern: Effect.logFatal($$$)
+message: "Effect.catch without logging — always log before recovering from errors"
 note: |
   Silently catching all errors hides failures and makes debugging difficult.
-  Always log the error before recovering:
+  Always log the error before recovering. (`Effect.catch` is v4's name for
+  v3's `Effect.catchAll`.)
 
   // ❌ Bad
-  Effect.catchAll(effect, (e) => Effect.succeed(fallback))
+  Effect.catch(effect, (e) => Effect.succeed(fallback))
 
   // ✅ Good
-  Effect.catchAll(effect, (e) =>
+  Effect.catch(effect, (e) =>
     Effect.logError("Operation failed, using fallback", e).pipe(
       Effect.map(() => fallback)
     )

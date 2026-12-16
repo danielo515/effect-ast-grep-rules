@@ -1,0 +1,25 @@
+id: prefer-string-option-search
+language: TypeScript
+severity: error
+message: >-
+  `Option.fromNullishOr` wrapping `.exec(...)` or `.match(...)` — use `Str.match` or `Str.search` from `effect`.
+note: |
+  Effect's `String` module (`import { String as Str } from "effect"`) provides
+  `Option`-returning search helpers directly:
+
+  // ❌ Bad
+  Option.fromNullishOr(REGEX.exec(text))
+  Option.fromNullishOr(text.match(REGEX))
+
+  // ✅ Good — when you only need the start index
+  pipe(text, Str.search(REGEX))
+
+  // ✅ Good — when you need the match array / capture groups
+  pipe(text, Str.match(REGEX))
+rule:
+  any:
+    - pattern: Option.fromNullishOr($REGEX.exec($STR))
+    - pattern: Option.fromNullishOr($STR.match($REGEX))
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

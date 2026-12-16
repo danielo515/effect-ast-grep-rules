@@ -39,7 +39,7 @@ utils:
           - not:
               has:
                 field: property
-                regex: ^(effect|live|scoped|scopedLive|layer|flakyTest)$
+                regex: ^(effect|live|layer|flakyTest)$
       - kind: call_expression
         has: { field: function, matches: plain-test-callee }
   # Syntactically an Effect: `Effect.*`, `pipe(Effect.*, …)` or
@@ -124,6 +124,7 @@ note: |
     it.effect("creates a user", () => Effect.gen(function* () { ... }));
   });
 
-  `it.scoped`, `it.live`, `it.scopedLive` and `it.layer` also run Effects.
+  `it.live` and `it.layer` also run Effects. In v4 `it.effect` is already
+  scoped, so v3's `it.scoped` / `it.scopedLive` are gone and are flagged too.
   Detection is syntactic: a callback returning an Effect held in a variable
   or built from another module (`() => program`) is not caught.

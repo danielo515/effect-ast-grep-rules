@@ -1,0 +1,41 @@
+id: no-result-guard-assertion
+language: typescript
+severity: error
+files:
+  - "**/*.test.ts"
+rule:
+  any:
+    - pattern: expect(Result.$PRED($X)).$METHOD($$$ARGS)
+    - pattern: if (Result.$PRED($X)) $BODY
+constraints:
+  PRED:
+    regex: "^(isFailure|isSuccess)$"
+  METHOD:
+    regex: "^(toBe|toEqual|toStrictEqual|toBeTruthy|toBeFalsy)$"
+message: "Boolean Result guard in a test — assert deep equality on the whole Result instead"
+note: |
+  Asserting Result.isFailure/isSuccess and then branching splits one logical
+  assertion into several and silently skips the inner expects when the
+  guard is false. Assert on the whole Result in one deep comparison (v4's `Result` replaces
+  v3's `Either`):
+
+  // ❌ Bad
+  expect(Result.isFailure(result)).toBe(true);
+  if (Result.isFailure(result)) {
+    expect(result.failure).toBeInstanceOf(TransientProviderError);
+    expect(result.failure.errorType).toBe("empty_stream");
+  }
+
+  // ✅ Good
+  expect(result).toEqual(
+    Result.fail(new TransientProviderError({ message: "...", errorType: "empty_stream" })),
+  );
+
+  If the expected value is not fully constructible (live `cause`, dynamic
+  message), extract the channel loudly and match partially:
+
+  // ✅ Good (fallback)
+  import { expectFailure } from "@/__tests__/expect-result.js";
+  const failure = expectFailure(result); // expect.unreachable on a Success
+  expect(failure).toBeInstanceOf(TransientProviderError);
+  expect(failure).toMatchObject({ statusCode: 503 });

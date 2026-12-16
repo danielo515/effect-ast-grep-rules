@@ -1,0 +1,30 @@
+id: prefer-option-lift-predicate
+language: TypeScript
+severity: error
+message: >-
+  `Option.some` followed immediately by `Option.filter` — use `Option.liftPredicate` instead.
+note: |
+  Wrapping a known value in `Option.some` only to filter it immediately with
+  `Option.filter` is what `Option.liftPredicate` does directly:
+
+  // ❌ Bad
+  pipe(Option.some(filename), Option.filter((name) => name.includes(".")))
+  Option.some(filename).pipe(Option.filter((name) => name.includes(".")))
+  Option.filter(Option.some(filename), (name) => name.includes("."))
+
+  // ✅ Good
+  pipe(filename, Option.liftPredicate((name) => name.includes(".")))
+  Option.liftPredicate((name: string) => name.includes("."))(filename)
+# The with- and without-`$$$REST` variants are both needed: in ast-grep a
+# trailing `, $$$REST` only matches an empty rest when the source call has a
+# trailing comma.
+rule:
+  any:
+    - pattern: pipe(Option.some($X), Option.filter($PRED))
+    - pattern: pipe(Option.some($X), Option.filter($PRED), $$$REST)
+    - pattern: Option.some($X).pipe(Option.filter($PRED))
+    - pattern: Option.some($X).pipe(Option.filter($PRED), $$$REST)
+    - pattern: Option.filter(Option.some($X), $PRED)
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

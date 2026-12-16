@@ -13,7 +13,7 @@ export const bad4 = maybe !== undefined ? Option.some(maybe) : Option.none();
 export const bad5 = maybe != null ? Option.some(maybe) : Option.none();
 
 // good: the idiomatic form
-export const good1 = Option.fromNullable(event);
+export const good1 = Option.fromNullishOr(event);
 
 // good: explicit falsy-to-none intent
 export const good2 = Option.liftPredicate(Boolean)(maybe);

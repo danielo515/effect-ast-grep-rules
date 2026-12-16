@@ -1,4 +1,4 @@
-import { Arr, Option } from "effect";
+import { Array as Arr, Option } from "effect";
 
 interface Analysis {
   readonly score: number;

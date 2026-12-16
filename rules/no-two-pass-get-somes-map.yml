@@ -1,0 +1,29 @@
+id: no-two-pass-get-somes-map
+language: TypeScript
+severity: error
+message: >-
+  `Arr.getSomes` over `.map(...)` iterates twice — use a single-pass `Arr.flatMap` with `Option.toArray`.
+note: |
+  Mapping an array to `Option`s and then calling `Arr.getSomes` allocates an
+  intermediate array of `Option`s and iterates twice:
+
+  // ❌ Bad — two passes
+  Arr.getSomes(items.map((x) => Option.map(x.detail, (t) => `${x.label}: ${t}`)))
+  pipe(items, Arr.map(toOption), Arr.getSomes)
+
+  // ✅ Good — single pass
+  Arr.flatMap(items, (x) => Option.toArray(Option.map(x.detail, (t) => `${x.label}: ${t}`)))
+rule:
+  any:
+    - pattern: $ARR_NS.getSomes($LIST.map($FN))
+    - pattern: $ARR_NS.getSomes($ARR_NS2.map($LIST, $FN))
+    - pattern: pipe($LIST, $ARR_NS.map($FN), $ARR_NS2.getSomes)
+    - pattern: $LIST.pipe($ARR_NS.map($FN), $ARR_NS2.getSomes)
+constraints:
+  ARR_NS:
+    regex: "^(Arr|Array)$"
+  ARR_NS2:
+    regex: "^(Arr|Array)$"
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

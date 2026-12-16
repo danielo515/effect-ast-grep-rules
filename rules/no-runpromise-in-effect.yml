@@ -6,11 +6,14 @@ rule:
     - pattern: Effect.runPromise($$$)
     - pattern: Effect.runSync($$$)
     - pattern: Effect.runFork($$$)
+    - pattern: Effect.runSyncExit($$$)
+    - pattern: Effect.runPromiseExit($$$)
   inside:
+    stopBy: end
     any:
       - pattern: Effect.gen(function* () { $$$BODY })
-      - pattern: Effect.gen(function* (_) { $$$BODY })
-      - pattern: Effect.fn($$$ARGS)($$$BODY)
+      - pattern: Effect.fn($$$FN_ARGS)($$$BODY)
+      - pattern: Effect.fn(function* ($$$PARAMS) { $$$BODY })
 message: "Effect.runPromise/runSync/runFork inside Effect code — these only belong at entry points"
 note: |
   Running effects inside other effects breaks the Effect composition model.

@@ -9,12 +9,12 @@ rule:
     - pattern: Layer.succeed($SERVICE, $IMPL as unknown as $T)
     - pattern: Effect.provideService($SERVICE, $IMPL as any)
     - pattern: Effect.provideService($SERVICE, $IMPL as unknown as $T)
-message: "Service mock cast with `as any` — construct the service class instead"
+message: "Service mock cast with `as any` — build it with `MyService.of(...)` instead"
 note: |
   Casting an object literal to `any` to fake a service defeats the type
   system: the mock silently drifts when the service gains, removes or
-  changes a method, and nothing fails until runtime. Construct the service
-  class so the compiler checks the shape:
+  changes a method, and nothing fails until runtime. Build the implementation
+  with the service's `.of` constructor so the compiler checks the shape:
 
   // ❌ Bad
   const testMessagesService = Layer.succeed(MessagesService)({
@@ -24,13 +24,13 @@ note: |
 
   // ✅ Good
   const testMessagesService = Layer.succeed(MessagesService)(
-    new MessagesService({
+    MessagesService.of({
       listInbox: () => Effect.die("unused"),
       searchMessages: () => Effect.die("unused"),
     }),
   );
 
-  The point is that the constructor makes a service change break the mock
+  The point is that `.of` makes a service change break the mock
   at compile time. If most methods are unused, don't stub them with
   `Effect.die` — use `Layer.mock(MessagesService, { ... })` with only the
   methods the test exercises (see `prefer-layer-mock`).

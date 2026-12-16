@@ -42,36 +42,43 @@ and add ast-grep for the rules that are yours.
 
 ## What's in here
 
-| Rule | Severity | Catches |
-| --- | --- | --- |
-| `no-effect-run-in-library` | warning | `Effect.runSync` / `runPromise` / `runFork` outside entrypoint files |
-| `no-runpromise-in-effect` | error | `Effect.run*` *inside* `Effect.gen` / `Effect.fn` bodies |
-| `no-bare-try-catch` | warning | `try/catch` blocks that should be `Effect.try` / `Effect.tryPromise` |
-| `no-throw-in-effect` | error | `throw` inside `Effect.gen` — use `Effect.fail` with a tagged error |
-| `no-promise-then-on-effect` | error | `.then()` / `.catch()` / `.finally()` chained onto `Effect.*` |
-| `no-silent-catch` | warning | `Effect.catch` that recovers without logging the error |
-| `no-effect-fail-with-string` | warning | `Effect.fail("...")` instead of a tagged error |
-| `tagged-error-location` | warning | `new Error(...)` inside Effect code — use `Schema.TaggedError` / `Data.TaggedError` |
-| `no-console-log` | warning | `console.*` — use `Effect.log*`, which integrates with tracing |
-| `no-drift-fs` | warning | direct `node:fs` imports — use `FileSystem` from `effect` |
-| `no-as-any-service-mock` | error | service mocks cast with `as any` — build them with `MyService.of(...)` |
-| `no-schema-type-helper` | error (fixable) | `Schema.Schema.Type<typeof X>` — use `typeof X.Type` |
-| `prefer-schema-decode` | hint | `Schema.decodeUnknown*` outside trust-boundary directories |
-| `prefer-effect-gen-over-deep-flatmap` | hint | `pipe` chains with 3+ `Effect.flatMap` calls |
-| `prefer-option-from-nullish-or` | warning | `x ? Option.some(x) : Option.none()` ternaries — use `Option.fromNullishOr` |
-| `no-inline-match-discriminator` | error | inline `Match.discriminator(f)(tag, h)` — hoist the factory and reuse it |
-| `no-run-effect-in-test` | error | `Effect.run*` in test files — use `it.effect` from `@effect/vitest` |
-| `no-effect-in-plain-test` | error | plain `it`/`test` callbacks returning an Effect (never run) — use `it.effect` |
-| `no-result-guard-assertion` | error | boolean `Result.isFailure` guards in tests — deep-assert the whole `Result` |
-| `prefer-order-sort` | warning | native `.sort((a, b) => ...)` — use `Arr.sort` with a named `Order` |
-| `prefer-destructuring-over-length-guard` | warning | `if (xs.length > 0) { xs[0] }` — destructure, then narrow on `undefined` |
-| `prefer-layer-mock` | warning | service mocks padded with `() => Effect.die("unused")` stubs — use `Layer.mock` |
-| `no-nested-option-match` | error | `Option.match` nested in `Option.match` — combine the `Option`s first |
-| `no-two-pass-get-somes-map` | error | `Arr.getSomes` over a `.map(...)` — single pass with `Arr.flatMap` + `Option.toArray` |
-| `prefer-option-flat-map-nullish-or` | error | `Option.flatMap` + `Option.fromNullishOr` — use `Option.flatMapNullishOr` |
-| `prefer-option-from-optional-null-or` | error | `Schema.optional(Schema.NullOr(...))` into `decodeTo` — use `Schema.OptionFromOptionalNullOr` |
-| `prefer-option-lift-predicate` | error | `Option.some(x)` then `Option.filter` — use `Option.liftPredicate` |
-| `prefer-string-option-search` | error | `Option.fromNullishOr(re.exec(s))` / `s.match(re)` — use `Str.search` / `Str.match` |
+| Rule | Severity | Catches | Covered by tsgo |
+| --- | --- | --- | --- |
+| `no-effect-run-in-library` | warning | `Effect.runSync` / `runPromise` / `runFork` outside entrypoint files | No |
+| `no-runpromise-in-effect` | error | `Effect.run*` *inside* `Effect.gen` / `Effect.fn` bodies | Yes — `run-effect-inside-effect` |
+| `no-bare-try-catch` | warning | `try/catch` blocks that should be `Effect.try` / `Effect.tryPromise` | Partly — `try-catch-in-effect-gen` (only inside `Effect.gen`) |
+| `no-throw-in-effect` | error | `throw` inside `Effect.gen` — use `Effect.fail` with a tagged error | No |
+| `no-promise-then-on-effect` | error | `.then()` / `.catch()` / `.finally()` chained onto `Effect.*` | No rule, but v4 TypeScript already rejects `.then` on an Effect |
+| `no-silent-catch` | warning | `Effect.catch` that recovers without logging the error | No |
+| `no-effect-fail-with-string` | warning | `Effect.fail("...")` instead of a tagged error | No |
+| `tagged-error-location` | warning | `new Error(...)` inside Effect code — use `Schema.TaggedError` / `Data.TaggedError` | Partly — `global-error-in-effect-failure` / `global-error-in-effect-catch` (type-based) |
+| `no-console-log` | warning | `console.*` — use `Effect.log*`, which integrates with tracing | Yes — `global-console` / `global-console-in-effect` (off by default) |
+| `no-drift-fs` | warning | direct `node:fs` imports — use `FileSystem` from `effect` | Yes — `node-builtin-import` (off by default) |
+| `no-as-any-service-mock` | error | service mocks cast with `as any` — build them with `MyService.of(...)` | No |
+| `no-schema-type-helper` | error (fixable) | `Schema.Schema.Type<typeof X>` — use `typeof X.Type` | Yes — `prefer-schema-type-property` (off by default) |
+| `prefer-schema-decode` | hint | `Schema.decodeUnknown*` outside trust-boundary directories | Yes — `prefer-typed-schema-decoder` (type-aware) |
+| `prefer-effect-gen-over-deep-flatmap` | hint | `pipe` chains with 3+ `Effect.flatMap` calls | No |
+| `prefer-option-from-nullish-or` | warning | `x ? Option.some(x) : Option.none()` ternaries — use `Option.fromNullishOr` | No |
+| `no-inline-match-discriminator` | error | inline `Match.discriminator(f)(tag, h)` — hoist the factory and reuse it | No |
+| `no-run-effect-in-test` | error | `Effect.run*` in test files — use `it.effect` from `@effect/vitest` | No |
+| `no-effect-in-plain-test` | error | plain `it`/`test` callbacks returning an Effect (never run) — use `it.effect` | Yes — `floating-effect-in-vitest` (type-aware; still allows v3's `it.scoped`) |
+| `no-result-guard-assertion` | error | boolean `Result.isFailure` guards in tests — deep-assert the whole `Result` | No |
+| `prefer-order-sort` | warning | native `.sort((a, b) => ...)` — use `Arr.sort` with a named `Order` | Partly — `prefer-effect-array` flags `toSorted` only, not mutating `.sort(...)` (off by default) |
+| `prefer-destructuring-over-length-guard` | warning | `if (xs.length > 0) { xs[0] }` — destructure, then narrow on `undefined` | No |
+| `prefer-layer-mock` | warning | service mocks padded with `() => Effect.die("unused")` stubs — use `Layer.mock` | No |
+| `no-nested-option-match` | error | `Option.match` nested in `Option.match` — combine the `Option`s first | No |
+| `no-two-pass-get-somes-map` | error | `Arr.getSomes` over a `.map(...)` — single pass with `Arr.flatMap` + `Option.toArray` | No |
+| `prefer-option-flat-map-nullish-or` | error | `Option.flatMap` + `Option.fromNullishOr` — use `Option.flatMapNullishOr` | No |
+| `prefer-option-from-optional-null-or` | error | `Schema.optional(Schema.NullOr(...))` into `decodeTo` — use `Schema.OptionFromOptionalNullOr` | No |
+| `prefer-option-lift-predicate` | error | `Option.some(x)` then `Option.filter` — use `Option.liftPredicate` | No |
+| `prefer-string-option-search` | error | `Option.fromNullishOr(re.exec(s))` / `s.match(re)` — use `Str.search` / `Str.match` | Partly — `prefer-effect-string` flags `s.match` / `s.search`, not `re.exec` (off by default) |
+
+The last column compares against the rules in
+[Effect-TS/tsgo](https://github.com/Effect-TS/tsgo/tree/main/docs/rules), the
+TypeScript-Go / Oxlint build of the Effect language service (checked at commit
+`3204262`). Where a tsgo rule fully covers one here, it uses type information
+and is usually stricter, but several are off by default — enable them, or keep
+the ast-grep rule.
 
 Rules are plain YAML — copy the ones you want, delete the ones you don't.
 Open a rule file to see the rationale (`note:` field) — these are

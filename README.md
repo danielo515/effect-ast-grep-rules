@@ -7,9 +7,10 @@ These rules catch patterns that compile cleanly but sidestep the guarantees
 Effect is meant to give you — typed errors, deferred execution, dependency
 tracking, and explicit control flow.
 
-> **Compatibility:** these rules have only been tested against **Effect v3**.
-> They may or may not apply cleanly to other major versions — review the
-> patterns before relying on them elsewhere.
+> **Compatibility:** this is the **`v3` legacy branch** — rules targeting
+> **Effect v3** (`Either`, `Effect.catchAll`, `Option.fromNullable`,
+> `@effect/platform`, …). It receives fixes only. For **Effect v4**, use the
+> [`main`](../../tree/main) branch.
 
 ## What is ast-grep, and why not just oxlint?
 

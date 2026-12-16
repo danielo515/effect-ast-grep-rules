@@ -10,7 +10,8 @@ tracking, and explicit control flow.
 > **Compatibility:** `main` targets **Effect v4** (`Result`, `Effect.catch`,
 > `Option.fromNullishOr`, `FileSystem` from `effect`, …); every suggested
 > replacement is type-checked against `effect@4`. For **Effect v3**, use the
-> [`v3`](../../tree/v3) legacy branch, which receives fixes only.
+> [`v3`](../../tree/v3) legacy branch — it is frozen and **no longer
+> maintained**: no new rules, no fixes.
 
 ## What is ast-grep, and why not just oxlint?
 

@@ -4,10 +4,11 @@ severity: error
 rule:
   pattern: throw $ERR
   inside:
+    stopBy: end
     any:
       - pattern: Effect.gen(function* () { $$$BODY })
       - pattern: Effect.gen(function* (_) { $$$BODY })
-      - pattern: Effect.fn($$$ARGS)($$$BODY)
+      - pattern: Effect.fn($$$FN_ARGS)($$$BODY)
 message: "throw inside Effect.gen — use Effect.fail instead"
 note: |
   Throwing inside Effect.gen bypasses the typed error channel.

@@ -9,8 +9,8 @@ tracking, and explicit control flow.
 
 > **Compatibility:** this is the **`v3` legacy branch** — rules targeting
 > **Effect v3** (`Either`, `Effect.catchAll`, `Option.fromNullable`,
-> `@effect/platform`, …). It receives fixes only. For **Effect v4**, use the
-> [`main`](../../tree/main) branch.
+> `@effect/platform`, …). It is frozen and **no longer maintained**: no new
+> rules, no fixes. For **Effect v4**, use the [`main`](../../tree/main) branch.
 
 ## What is ast-grep, and why not just oxlint?
 

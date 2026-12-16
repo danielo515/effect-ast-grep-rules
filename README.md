@@ -7,9 +7,11 @@ These rules catch patterns that compile cleanly but sidestep the guarantees
 Effect is meant to give you — typed errors, deferred execution, dependency
 tracking, and explicit control flow.
 
-> **Compatibility:** these rules have only been tested against **Effect v3**.
-> They may or may not apply cleanly to other major versions — review the
-> patterns before relying on them elsewhere.
+> **Compatibility:** `main` targets **Effect v4** (`Result`, `Effect.catch`,
+> `Option.fromNullishOr`, `FileSystem` from `effect`, …); every suggested
+> replacement is type-checked against `effect@4`. For **Effect v3**, use the
+> [`v3`](../../tree/v3) legacy branch — it is frozen and **no longer
+> maintained**: no new rules, no fixes.
 
 ## What is ast-grep, and why not just oxlint?
 
@@ -47,23 +49,29 @@ and add ast-grep for the rules that are yours.
 | `no-bare-try-catch` | warning | `try/catch` blocks that should be `Effect.try` / `Effect.tryPromise` |
 | `no-throw-in-effect` | error | `throw` inside `Effect.gen` — use `Effect.fail` with a tagged error |
 | `no-promise-then-on-effect` | error | `.then()` / `.catch()` / `.finally()` chained onto `Effect.*` |
-| `no-silent-catch` | warning | `Effect.catchAll` that recovers without logging the error |
+| `no-silent-catch` | warning | `Effect.catch` that recovers without logging the error |
 | `no-effect-fail-with-string` | warning | `Effect.fail("...")` instead of a tagged error |
-| `tagged-error-location` | warning | `new Error(...)` inside Effect code — use `Schema.TaggedError` |
+| `tagged-error-location` | warning | `new Error(...)` inside Effect code — use `Schema.TaggedError` / `Data.TaggedError` |
 | `no-console-log` | warning | `console.*` — use `Effect.log*`, which integrates with tracing |
-| `no-drift-fs` | warning | direct `node:fs` imports — use `@effect/platform` `FileSystem` |
-| `no-as-any-service-mock` | error | service mocks cast with `as any` — construct the service class |
+| `no-drift-fs` | warning | direct `node:fs` imports — use `FileSystem` from `effect` |
+| `no-as-any-service-mock` | error | service mocks cast with `as any` — build them with `MyService.of(...)` |
 | `no-schema-type-helper` | error (fixable) | `Schema.Schema.Type<typeof X>` — use `typeof X.Type` |
 | `prefer-schema-decode` | hint | `Schema.decodeUnknown*` outside trust-boundary directories |
 | `prefer-effect-gen-over-deep-flatmap` | hint | `pipe` chains with 3+ `Effect.flatMap` calls |
-| `prefer-option-from-nullable` | warning | `x ? Option.some(x) : Option.none()` ternaries — use `Option.fromNullable` |
+| `prefer-option-from-nullish-or` | warning | `x ? Option.some(x) : Option.none()` ternaries — use `Option.fromNullishOr` |
 | `no-inline-match-discriminator` | error | inline `Match.discriminator(f)(tag, h)` — hoist the factory and reuse it |
 | `no-run-effect-in-test` | error | `Effect.run*` in test files — use `it.effect` from `@effect/vitest` |
 | `no-effect-in-plain-test` | error | plain `it`/`test` callbacks returning an Effect (never run) — use `it.effect` |
-| `no-either-guard-assertion` | error | boolean `Either.isLeft` guards in tests — deep-assert the whole `Either` |
+| `no-result-guard-assertion` | error | boolean `Result.isFailure` guards in tests — deep-assert the whole `Result` |
 | `prefer-order-sort` | warning | native `.sort((a, b) => ...)` — use `Arr.sort` with a named `Order` |
 | `prefer-destructuring-over-length-guard` | warning | `if (xs.length > 0) { xs[0] }` — destructure, then narrow on `undefined` |
 | `prefer-layer-mock` | warning | service mocks padded with `() => Effect.die("unused")` stubs — use `Layer.mock` |
+| `no-nested-option-match` | error | `Option.match` nested in `Option.match` — combine the `Option`s first |
+| `no-two-pass-get-somes-map` | error | `Arr.getSomes` over a `.map(...)` — single pass with `Arr.flatMap` + `Option.toArray` |
+| `prefer-option-flat-map-nullish-or` | error | `Option.flatMap` + `Option.fromNullishOr` — use `Option.flatMapNullishOr` |
+| `prefer-option-from-optional-null-or` | error | `Schema.optional(Schema.NullOr(...))` into `decodeTo` — use `Schema.OptionFromOptionalNullOr` |
+| `prefer-option-lift-predicate` | error | `Option.some(x)` then `Option.filter` — use `Option.liftPredicate` |
+| `prefer-string-option-search` | error | `Option.fromNullishOr(re.exec(s))` / `s.match(re)` — use `Str.search` / `Str.match` |
 
 Rules are plain YAML — copy the ones you want, delete the ones you don't.
 Open a rule file to see the rationale (`note:` field) — these are
@@ -98,6 +106,8 @@ Rules are plain YAML, so you can prune or tweak them per project.
 
 ```sh
 git submodule add https://github.com/<you>/effect-ast-grep-rules .ast-grep/effect
+# still on Effect v3? track the legacy branch instead
+git submodule add -b v3 https://github.com/<you>/effect-ast-grep-rules .ast-grep/effect
 ```
 
 Then in your project's `sgconfig.yml`:
@@ -198,7 +208,14 @@ error[no-promise-then-on-effect]: Don't call `.then()` / `.catch()` / `.finally(
 
 2. Add a `tests/<rule-id>.ts` file with both bad cases (should be flagged) and
    good cases (should stay quiet). Comments above each case make the intent
-   obvious when a future change breaks the rule.
+   obvious when a future change breaks the rule. Keep the fixture valid
+   Effect v4 code, so it doubles as a check that the suggested API exists.
+
+   Watch out for `$$$` next to a comma: `pipe($A, $$$REST)` only matches an
+   empty `$$$REST` when the source has a trailing comma. Either list the
+   with- and without-rest variants, or match relationally (`has` /
+   `precedes`). And give `inside:` a `stopBy: end` — by default it only
+   checks the direct parent.
 
 3. Run `pnpm ast-grep scan --rule rules/<rule-id>.yml tests/<rule-id>.ts` and
    confirm the output matches expectations.

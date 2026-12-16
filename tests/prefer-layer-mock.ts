@@ -1,14 +1,14 @@
 import { Chunk, Context, Effect, Layer } from "effect";
 
-class Users extends Context.Tag("Users")<
+class Users extends Context.Service<
   Users,
   {
     readonly token: Effect.Effect<string>;
     readonly get: (id: string) => Effect.Effect<string>;
     readonly list: () => Effect.Effect<ReadonlyArray<string>>;
-    readonly remove: (id: string) => Effect.Effect<void>;
+    readonly remove: (id: string) => Effect.Effect<void, "not allowed">;
   }
->() {}
+>()("Users") {}
 
 // bad: every unused method stubbed by hand
 export const bad1 = Layer.succeed(
@@ -21,15 +21,15 @@ export const bad1 = Layer.succeed(
   }),
 );
 
-// bad: Effect-valued property stubbed, dieMessage variant
+// bad: Effect-valued property stubbed
 export const bad2 = Users.of({
   token: Effect.die("unused"),
   get: (id) => Effect.succeed(id),
   list: () => Effect.succeed([]),
-  remove: () => Effect.dieMessage("unused"),
+  remove: () => Effect.die("unused"),
 });
 
-// good: only what the test exercises; the rest die with UnimplementedError
+// good: only what the test exercises; the rest die with an unimplemented defect
 export const good1 = Layer.mock(Users, {
   get: (id) => Effect.succeed(id),
 });

@@ -1,0 +1,37 @@
+id: no-nested-option-match
+language: TypeScript
+severity: error
+message: >-
+  Nested `Option.match` — combine the `Option`s first with `Option.makeReducer`, `Option.zipWith`, `Option.orElse`, or `Option.flatMap`.
+note: |
+  An `Option.match` nested inside another `Option.match` branches on all 2x2
+  combinations by hand. Use the combinator that matches the semantics:
+
+  // ❌ Bad — nested Option.match
+  Option.match(mainText, {
+    onNone: () => bracketedNote,
+    onSome: (text) =>
+      Option.some(
+        Option.match(bracketedNote, {
+          onNone: () => text,
+          onSome: (note) => `${text} (${note})`,
+        }),
+      ),
+  });
+
+  // ✅ Good — first-non-None / combine when both are Some
+  const joinTextWithBracketedNote = Option.makeReducer(
+    Combiner.make<string>((text, note) => `${text} (${note})`),
+  ).combine;
+
+  // ✅ Good — when both must be Some, use Option.zipWith / Option.all
+  // ✅ Good — when falling back from one Option to another, use Option.orElse
+rule:
+  pattern: Option.match($$$)
+  inside:
+    pattern: Option.match($$$)
+    stopBy:
+      kind: function_declaration
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

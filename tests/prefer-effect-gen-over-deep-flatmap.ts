@@ -13,6 +13,9 @@ export const bad = pipe(
   Effect.flatMap((items) => enrich(items)),
 );
 
+// Should be flagged: single line, no trailing comma, other steps in between.
+export const bad2 = pipe(fetchUser("u1"), Effect.flatMap((u) => fetchOrders(u.id)), Effect.tap(Effect.log), Effect.flatMap((o) => fetchItems(o[0]!)), Effect.flatMap(enrich), Effect.orDie);
+
 // OK: equivalent program, much easier to read.
 export const good = Effect.gen(function* () {
   const user = yield* fetchUser("u1");

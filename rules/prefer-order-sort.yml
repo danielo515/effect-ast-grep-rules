@@ -10,7 +10,7 @@ note: |
   this pattern usually drags a defensive `[...xs]` along with it.
 
   `Order` makes the comparison a first-class, named value you can reuse,
-  reverse, and combine, and `Arr.sort` returns a new array.
+  flip, and combine, and `Arr.sort` returns a new array.
 
   // ❌ Bad — inline comparator, mutation dodged by copying
   const sorted = [...events].sort((a, b) => a.start.localeCompare(b.start));
@@ -19,9 +19,9 @@ note: |
   const OrderByStart = Order.mapInput(Order.String, (e: CalendarEvent) => e.start);
   const sorted = Arr.sort(events, OrderByStart);
 
-  Compose instead of writing bigger comparators: `Order.reverse(OrderByStart)`,
+  Compose instead of writing bigger comparators: `Order.flip(OrderByStart)`,
   `Order.combine(OrderByStart, OrderByTitle)`, `Order.mapInput(Order.Number, f)`.
-  `Arr` is the array module from `effect` (`import { Arr, Order } from "effect"`).
+  `Arr` is the array module from `effect` (`import { Array as Arr, Order } from "effect"`).
 
   Only calls that pass a comparator are flagged — a bare `xs.sort()` still
   mutates, but it is usually normalisation in a test assertion, not domain

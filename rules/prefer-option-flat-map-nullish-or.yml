@@ -1,0 +1,25 @@
+id: prefer-option-flat-map-nullish-or
+language: TypeScript
+severity: error
+message: >-
+  `Option.flatMap` wrapping `Option.fromNullishOr` — use `Option.flatMapNullishOr` directly.
+note: |
+  `Option.flatMapNullishOr` combines `Option.flatMap` and `Option.fromNullishOr`
+  in one step:
+
+  // ❌ Bad
+  Option.flatMap(opt, (x) => Option.fromNullishOr(x.prop))
+  pipe(opt, Option.flatMap((x) => Option.fromNullishOr(x.prop)))
+
+  // ✅ Good
+  Option.flatMapNullishOr(opt, (x) => x.prop)
+  pipe(opt, Option.flatMapNullishOr((x) => x.prop))
+rule:
+  any:
+    - pattern: Option.flatMap($OPT, ($ARG) => Option.fromNullishOr($BODY))
+    - pattern: Option.flatMap(($ARG) => Option.fromNullishOr($BODY))
+    - pattern: Option.flatMap($OPT, Option.fromNullishOr)
+    - pattern: Option.flatMap(Option.fromNullishOr)
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

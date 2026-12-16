@@ -1,0 +1,50 @@
+id: prefer-option-from-optional-null-or
+language: TypeScript
+severity: error
+message: >-
+  `Schema.optional(Schema.NullOr(...))` piped into `Schema.decodeTo` — use `Schema.OptionFromOptionalNullOr(...)` instead.
+note: |
+  `Schema.OptionFromOptionalNullOr(schema)` already folds a missing key,
+  `undefined`, and `null` into `Option<A>`, so you can transform the decoded
+  `Option` with `SchemaTransformation.transform` instead of manually unwrapping
+  `Option<A | null | undefined>` with `SchemaGetter.transformOptional`:
+
+  // ❌ Bad
+  Schema.optional(Schema.NullOr(Schema.Array(itemSchema)))
+    .annotate(annotations)
+    .pipe(
+      Schema.decodeTo(Schema.Array(Schema.toType(itemSchema)), {
+        decode: SchemaGetter.transformOptional(...),
+        encode: SchemaGetter.transformOptional(...),
+      }),
+    )
+
+  // ✅ Good
+  Schema.OptionFromOptionalNullOr(Schema.Array(itemSchema)).pipe(
+    Schema.annotateEncoded(annotations),
+    Schema.decodeTo(
+      Schema.Array(Schema.toType(itemSchema)),
+      SchemaTransformation.transform({
+        decode: Option.getOrElse((): ReadonlyArray<A> => []),
+        encode: Option.some,
+      }),
+    ),
+  )
+# Relational rather than `.pipe($$$BEFORE, Schema.decodeTo(...), $$$AFTER)`:
+# ast-grep only matches an empty `$$$` next to a comma when the source has a
+# trailing comma, so the positional form misses single-line pipes.
+rule:
+  kind: call_expression
+  all:
+    - has:
+        field: function
+        any:
+          - pattern: Schema.optional(Schema.NullOr($INNER)).pipe
+          - pattern: Schema.optional(Schema.NullOr($INNER)).annotate($ANN).pipe
+    - has:
+        field: arguments
+        has:
+          pattern: Schema.decodeTo($$$ARGS)
+files:
+  - "**/*.ts"
+  - "**/*.tsx"

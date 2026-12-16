@@ -46,20 +46,19 @@ utils:
   effect-die:
     any:
       - pattern: Effect.die($$$)
-      - pattern: Effect.dieMessage($$$)
 message: "Hand-rolled partial service with `Effect.die` stubs — use Layer.mock and omit the unused methods"
 note: |
   Stubbing every method a test does not exercise with `Effect.die("unused")`
   is noise: the mock has to list the whole service, and every new method
   added to the service forces an edit to every mock. `Layer.mock` takes a
   partial implementation and makes any omitted Effect-returning method die
-  with an `UnimplementedError` when called, which is exactly what the stubs
+  with an unimplemented defect when called, which is exactly what the stubs
   were doing by hand:
 
   // ❌ Bad
   const workflowsLayer = Layer.succeed(
     AssistantWorkflowsService,
-    new AssistantWorkflowsService({
+    AssistantWorkflowsService.of({
       getWorkflow: (params) => Effect.succeed(workflowResponse(params.workflowId)),
       listWorkflows: () => Effect.die("unused"),
       createWorkflow: () => Effect.die("unused"),
@@ -72,12 +71,12 @@ note: |
     getWorkflow: (params) => Effect.succeed(workflowResponse(params.workflowId)),
   });
 
-  `Layer.mock` is available since Effect 3.17. The implementation is still type-checked against the service shape, so a
+  The implementation is still type-checked against the service shape, so a
   renamed or retyped method still breaks the mock at compile time. Non-Effect
   properties (plain values, constants) must still be provided.
 
   A "must never be called" stub needs no custom message either: the
-  `UnimplementedError` already names the service and the method. Keep an
+  unimplemented defect already names the service and the method. Keep an
   explicit die only when the test asserts on that exact defect (it injects a
   failure rather than stubbing), and mark it as deliberate:
 

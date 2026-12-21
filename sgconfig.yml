@@ -1,5 +1,4 @@
 ruleDirs:
   - rules
 testConfigs:
-  - testDir: tests/__snapshots__
-    snapshotDir: tests/__snapshots__/__snapshots__
+  - testDir: rule-tests

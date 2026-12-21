@@ -227,6 +227,11 @@ error[no-promise-then-on-effect]: Don't call `.then()` / `.catch()` / `.finally(
 3. Run `pnpm ast-grep scan --rule rules/<rule-id>.yml tests/<rule-id>.ts` and
    confirm the output matches expectations.
 
+   For matching edge cases, add `rule-tests/<rule-id>-test.yml` with `valid:`
+   and `invalid:` snippets and run `pnpm test` (`ast-grep test
+   --skip-snapshot-tests`). Include a one-line call and a multi-line call with a
+   trailing comma whenever a pattern ends in `, $$$REST`.
+
 4. Add the rule to the table at the top of this README.
 
 ### Useful rule-config docs
@@ -244,6 +249,8 @@ The minimal config this repo ships with:
 ```yaml
 ruleDirs:
   - rules
+testConfigs:
+  - testDir: rule-tests
 ```
 
 `ast-grep scan` (no args) walks the cwd and applies every rule under

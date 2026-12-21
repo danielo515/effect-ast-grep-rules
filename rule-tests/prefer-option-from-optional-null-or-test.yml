@@ -1,0 +1,22 @@
+id: prefer-option-from-optional-null-or
+valid:
+  - Schema.optional(Schema.NullOr(Schema.String))
+  - Schema.optional(Schema.NullOr(X)).pipe(Schema.annotate(a))
+  - Schema.OptionFromOptionalNullOr(X).pipe(Schema.decodeTo(Y, t))
+invalid:
+  # one line, no trailing comma
+  - Schema.optional(Schema.NullOr(X)).pipe(Schema.decodeTo(Y))
+  - Schema.optional(Schema.NullOr(X)).annotate(a).pipe(Schema.decodeTo(Y))
+  # decodeTo between other steps
+  - Schema.optional(Schema.NullOr(X)).pipe(Schema.annotate(a), Schema.decodeTo(Y, t), Schema.brand("b"))
+  # multi-line with a trailing comma
+  - |
+    Schema.optional(Schema.NullOr(X)).pipe(
+      Schema.decodeTo(Y, t),
+    )
+  - |
+    Schema.optional(Schema.NullOr(X))
+      .annotate(a)
+      .pipe(
+        Schema.decodeTo(Y, t),
+      )

@@ -1,0 +1,16 @@
+id: prefer-effect-gen-over-deep-flatmap
+valid:
+  - pipe(e, Effect.flatMap(f), Effect.flatMap(g))
+  - pipe(e, Effect.flatMap(f), Effect.map(g), Effect.tap(h))
+invalid:
+  # one line, flatMap last, no trailing comma
+  - pipe(e, Effect.flatMap(f), Effect.flatMap(g), Effect.flatMap(h))
+  # other steps in between and after
+  - pipe(e, Effect.flatMap(f), Effect.tap(t), Effect.flatMap(g), Effect.map(m), Effect.flatMap(h), Effect.orDie)
+  - |
+    pipe(
+      e,
+      Effect.flatMap(f),
+      Effect.flatMap(g),
+      Effect.flatMap(h),
+    )

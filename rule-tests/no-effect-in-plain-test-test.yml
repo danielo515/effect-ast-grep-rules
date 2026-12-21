@@ -1,0 +1,11 @@
+id: no-effect-in-plain-test
+valid:
+  - it.effect("a", () => Effect.void)
+  - it("a", () => Effect.runPromise(Effect.void))
+  - it("a", () => { expect(1).toBe(1) })
+invalid:
+  - it("a", () => Effect.void)
+  # single-argument pipe: the trailing `, $$$` cannot match zero nodes
+  - it("a", () => pipe(Effect.succeed(1)))
+  - it("a", () => pipe(Effect.succeed(1), Effect.map(f)))
+  - it("a", () => x.pipe(Effect.provide(L)))

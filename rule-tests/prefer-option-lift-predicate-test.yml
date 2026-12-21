@@ -1,0 +1,24 @@
+id: prefer-option-lift-predicate
+valid:
+  - |
+    pipe(filename, Option.liftPredicate((name: string) => name.includes(".")))
+  - Option.filter(maybeName, (name) => name.includes("."))
+  - pipe(maybeName, Option.filter((name) => name.includes(".")))
+invalid:
+  # one line, no trailing comma: the trailing `$$$REST` cannot match zero nodes
+  - pipe(Option.some(x), Option.filter(p))
+  - Option.some(x).pipe(Option.filter(p))
+  # multi-line with a trailing comma
+  - |
+    pipe(
+      Option.some(x),
+      Option.filter(p),
+    )
+  - |
+    Option.some(x).pipe(
+      Option.filter(p),
+    )
+  # more steps after the filter
+  - pipe(Option.some(x), Option.filter(p), Option.map(f))
+  - Option.some(x).pipe(Option.filter(p), Option.map(f))
+  - Option.filter(Option.some(x), p)

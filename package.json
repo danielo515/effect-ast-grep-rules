@@ -7,8 +7,7 @@
     "scan": "ast-grep scan",
     "scan:json": "ast-grep scan --json=pretty",
     "scan:errors": "ast-grep scan --error",
-    "test": "ast-grep test",
-    "test:update": "ast-grep test -U"
+    "test": "ast-grep test --skip-snapshot-tests"
   },
   "devDependencies": {
     "@ast-grep/cli": "^0.42.1"

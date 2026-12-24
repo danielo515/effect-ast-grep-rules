@@ -49,6 +49,9 @@ utils:
     all:
       - any:
           - regex: ^Effect\.
+          # with and without the rest: a trailing `, $$$` only matches zero
+          # nodes when the source call has a trailing comma.
+          - pattern: pipe(Effect.$_A($$$))
           - pattern: pipe(Effect.$_A($$$), $$$)
           - pattern: $_X.pipe($$$, Effect.$_A)
           - pattern: $_X.pipe($$$, Effect.$_A($$$))
